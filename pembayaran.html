@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Pembayaran - GCoco Rempah</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family:'Poppins',sans-serif; background:linear-gradient(135deg,#fff3e0,#ffe0b2); display:flex; align-items:center; justify-content:center; height:100vh; }
+    .card { background:white; padding:35px; border-radius:15px; box-shadow:0 6px 18px rgba(0,0,0,0.1); width:400px; }
+    h2 { color:#d35400; text-align:center; }
+    label { display:block; margin-top:15px; font-weight:600; }
+    input, select { width:100%; padding:10px; border:1px solid #ddd; border-radius:8px; margin-top:8px; }
+    button { width:100%; padding:12px; border:none; border-radius:8px; background:#d35400; color:white; font-size:1rem; margin-top:25px; cursor:pointer; }
+    button:hover { background:#e67e22; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Pembayaran</h2>
+    <p><strong>Menu:</strong> <span id="menu"></span></p>
+    <p><strong>Harga:</strong> Rp <span id="harga"></span></p>
+
+    <label>Nama Pembeli</label>
+    <input type="text" id="nama" placeholder="Masukkan nama kamu">
+
+    <label>Metode Pembayaran</label>
+    <select id="metode">
+      <option value="">-- Pilih Metode --</option>
+      <option value="Transfer Bank">Transfer Bank</option>
+      <option value="Dana">Dana</option>
+      <option value="Gopay">Gopay</option>
+      <option value="COD">COD</option>
+    </select>
+
+    <button id="btnKonfirmasi">Konfirmasi Pesanan</button>
+  </div>
+
+  <script>
+    // membaca pesanan sementara (jika kamu simpan ke key 'pesanan_sementara')
+    const pesanan = JSON.parse(localStorage.getItem("pesanan_sementara"));
+    if (!pesanan) {
+      alert("Tidak ada pesanan sementara. Kembali ke beranda.");
+      window.location.href = "index.html";
+    } else {
+      document.getElementById("menu").textContent = pesanan.nama || pesanan.menu || "-";
+      document.getElementById("harga").textContent = (pesanan.harga || pesanan.total || 0).toLocaleString("id-ID");
+    }
+
+    document.getElementById("btnKonfirmasi").addEventListener("click", function(){
+      const pembeli = document.getElementById("nama").value.trim();
+      const metode = document.getElementById("metode").value;
+      if (!pembeli || !metode) {
+        alert("Isi nama dan pilih metode pembayaran.");
+        return;
+      }
+
+      // simpan ke riwayat utama
+      const riwayat = JSON.parse(localStorage.getItem("riwayatTransaksi")) || [];
+      riwayat.push({
+        nama: pembeli,
+        menu: pesanan.nama || pesanan.menu,
+        harga: pesanan.harga || pesanan.total || 0,
+        jumlah: pesanan.jumlah || 1,
+        total: pesanan.total || (pesanan.harga || 0) * (pesanan.jumlah || 1),
+        metode,
+        waktu: new Date().toLocaleString("id-ID")
+      });
+      localStorage.setItem("riwayatTransaksi", JSON.stringify(riwayat));
+      localStorage.removeItem("pesanan_sementara");
+      alert("Pesanan berhasil dikonfirmasi!");
+      window.location.href = "admin.html";
+    });
+  </script>
+</body>
+</html>

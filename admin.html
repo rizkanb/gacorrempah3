@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin - Riwayat Transaksi</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background: linear-gradient(180deg,#fff3e0,#ffe0b2); font-family:'Poppins',sans-serif; }
+    .container { background:#fff; border-radius:25px; box-shadow:0 10px 30px rgba(0,0,0,0.1); padding:30px; margin-top:40px; }
+    h2 { color:#e67e22; font-weight:700; text-align:center; margin-bottom:25px; }
+    thead { background:#e67e22; color:white; }
+    table { border-radius:12px; overflow:hidden; }
+    .btn-danger { border-radius:10px; font-weight:600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📋 Riwayat Transaksi GCoco Rempah</h2>
+
+    <table class="table table-bordered table-striped">
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Pembeli</th>
+          <th>Menu</th>
+          <th>Harga</th>
+          <th>Jumlah</th>
+          <th>Total</th>
+          <th>Metode</th>
+          <th>Waktu</th>
+        </tr>
+      </thead>
+      <tbody id="dataTabel"></tbody>
+    </table>
+
+    <div class="text-end fw-bold fs-5 mt-2">
+      💰 Total Pendapatan: <span id="totalPendapatan">Rp 0</span>
+    </div>
+
+    <div class="text-center mt-4">
+      <button class="btn btn-danger" id="btnHapus">🗑 Hapus Semua</button>
+    </div>
+  </div>
+
+  <script>
+    function tampilkanTransaksi() {
+      const data = JSON.parse(localStorage.getItem("riwayatTransaksi")) || [];
+      const tabel = document.getElementById("dataTabel");
+      const totalPendapatanEl = document.getElementById("totalPendapatan");
+      tabel.innerHTML = "";
+
+      if (data.length === 0) {
+        tabel.innerHTML = `<tr><td colspan="8" class="text-center text-muted">Belum ada transaksi</td></tr>`;
+        totalPendapatanEl.textContent = "Rp 0";
+        return;
+      }
+
+      let total = 0;
+      data.forEach((item, i) => {
+        // Pastikan field numeric benar
+        const harga = Number(item.harga) || 0;
+        const jumlah = Number(item.jumlah) || 0;
+        const subtotal = Number(item.total) || harga * jumlah;
+
+        total += subtotal;
+
+        tabel.innerHTML += `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${escapeHtml(item.nama)}</td>
+            <td>${escapeHtml(item.menu)}</td>
+            <td>Rp ${harga.toLocaleString("id-ID")}</td>
+            <td class="text-center">${jumlah}</td>
+            <td>Rp ${subtotal.toLocaleString("id-ID")}</td>
+            <td>${escapeHtml(item.metode)}</td>
+            <td>${escapeHtml(item.waktu)}</td>
+          </tr>
+        `;
+      });
+
+      totalPendapatanEl.textContent = "Rp " + total.toLocaleString("id-ID");
+    }
+
+    // Hapus semua transaksi
+    document.getElementById("btnHapus").addEventListener("click", function(){
+      if (confirm("Yakin ingin menghapus semua transaksi?")) {
+        localStorage.removeItem("riwayatTransaksi");
+        tampilkanTransaksi();
+      }
+    });
+
+    // small helper to avoid injection when showing user text
+    function escapeHtml(text) {
+      if (!text) return "";
+      return text.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+    }
+
+    // show on load
+    tampilkanTransaksi();
+  </script>
+</body>
+</html>

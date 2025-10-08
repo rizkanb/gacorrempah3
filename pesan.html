@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Pesan - GCoco Rempah</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(120deg, #fff8e1, #ffe0b2);
+      font-family: 'Poppins', sans-serif;
+      color: #333;
+    }
+    .card { border-radius:25px; box-shadow:0 8px 20px rgba(0,0,0,0.1); padding:30px; background:#fffaf3; }
+    .btn-custom { background:#d35400; color:#fff; border-radius:10px; font-weight:600; transition:0.3s; }
+    .btn-custom:hover { background:#e67e22; transform:scale(1.03); }
+  </style>
+</head>
+<body>
+  <div class="container py-5">
+    <div class="card mx-auto" style="max-width:600px;">
+      <h2 class="text-center mb-4" style="color:#d35400;">🛍 Form Pemesanan</h2>
+      <form id="formPesan">
+        <div class="mb-3">
+          <label class="form-label">Nama Pemesan</label>
+          <input type="text" id="nama" class="form-control" placeholder="Masukkan nama lengkap" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Pilih Menu</label>
+          <select id="menu" class="form-select" required>
+            <option value="">-- Pilih Menu --</option>
+            <option value="Nasi Cokot Ati">Nasi Cokot Ati - Rp 25.000</option>
+            <option value="Nasi Cokot Ayam">Nasi Cokot Ayam - Rp 28.000</option>
+            <option value="Nasi Cokot Paru">Nasi Cokot Paru - Rp 30.000</option>
+            <option value="Nasi Cokot Telur">Nasi Cokot Telur - Rp 22.000</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Jumlah Pesanan</label>
+          <input type="number" id="jumlah" class="form-control" min="1" value="1" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Metode Pembayaran</label>
+          <select id="pembayaran" class="form-select" required>
+            <option value="">-- Pilih Metode --</option>
+            <option value="COD">COD (Bayar di tempat)</option>
+            <option value="Transfer Bank">Transfer Bank</option>
+            <option value="E-Wallet">E-Wallet (ShopeePay / Dana / GoPay)</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-custom w-100">Kirim Pesanan</button>
+      </form>
+
+      <div id="hasilPesanan" class="mt-4" style="display:none;">
+        <h4 class="text-center text-success mb-3">✅ Pesanan Berhasil!</h4>
+        <p><b>Nama:</b> <span id="rNama"></span></p>
+        <p><b>Menu:</b> <span id="rMenu"></span></p>
+        <p><b>Jumlah:</b> <span id="rJumlah"></span></p>
+        <p><b>Metode:</b> <span id="rBayar"></span></p>
+        <div class="text-center mt-3">
+          <a href="index.html" class="btn btn-outline-secondary btn-sm">← Kembali ke Beranda</a>
+          <a href="admin.html" class="btn btn-outline-primary btn-sm">Lihat Riwayat (Admin)</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Harga per menu (gunakan satu sumber kebenaran di sini)
+    const PRICE_MAP = {
+      "Nasi Cokot Ati": 25000,
+      "Nasi Cokot Ayam": 28000,
+      "Nasi Cokot Paru": 30000,
+      "Nasi Cokot Telur": 22000
+    };
+
+    document.getElementById("formPesan").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const nama = document.getElementById("nama").value.trim();
+      const menu = document.getElementById("menu").value;
+      const jumlah = parseInt(document.getElementById("jumlah").value, 10) || 1;
+      const metode = document.getElementById("pembayaran").value;
+
+      if (!nama || !menu || !metode) {
+        alert("Lengkapi semua data terlebih dahulu.");
+        return;
+      }
+
+      const harga = PRICE_MAP[menu] || 0;
+      const total = harga * jumlah;
+      const waktu = new Date().toLocaleString("id-ID");
+
+      // Simpan ke localStorage dengan key 'riwayatTransaksi'
+      const riwayat = JSON.parse(localStorage.getItem("riwayatTransaksi")) || [];
+      riwayat.push({ nama, menu, harga, jumlah, total, metode, waktu });
+      localStorage.setItem("riwayatTransaksi", JSON.stringify(riwayat));
+
+      // tampilkan hasil pesan
+      document.getElementById("rNama").innerText = nama;
+      // gunakan string template yang benar
+      document.getElementById("rMenu").innerText = `${menu} (${jumlah}x) - Rp ${total.toLocaleString("id-ID")}`;
+      document.getElementById("rJumlah").innerText = jumlah + " porsi";
+      document.getElementById("rBayar").innerText = metode;
+
+      document.getElementById("formPesan").style.display = "none";
+      document.getElementById("hasilPesanan").style.display = "block";
+    });
+  </script>
+</body>
+</html>
